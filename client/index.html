@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🚀 TaskFlow - Умный менеджер задач</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- Подключаем красивый шрифт Inter от Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Анимированные фоновые элементы для красоты -->
+    <div class="background-elements">
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+    </div>
+
+    <!-- Основной контейнер приложения -->
+    <div class="container">
+      <!-- Шапка приложения -->
+      <header class="app-header">
+        <div class="header-content">
+          <h1>📝 TaskFlow</h1>
+          <p class="subtitle">Умный менеджер задач с Node.js и SQLite</p>
+
+          <!-- Индикатор статуса сервера -->
+          <div class="server-status">
+            <span id="serverStatus" class="status-offline"
+              >❌ Сервер offline</span
+            >
+          </div>
+        </div>
+      </header>
+
+      <!-- Основное содержимое -->
+      <main class="app-main">
+        <!-- Секция статистики -->
+        <section class="stats-section">
+          <div class="stats-cards">
+            <!-- Карточка общего количества задач -->
+            <div class="stat-card">
+              <div class="stat-number" id="totalTasks">0</div>
+              <div class="stat-label">Всего задач</div>
+            </div>
+            <!-- Карточка активных задач -->
+            <div class="stat-card">
+              <div class="stat-number" id="activeTasks">0</div>
+              <div class="stat-label">Активных</div>
+            </div>
+            <!-- Карточка выполненных задач -->
+            <div class="stat-card">
+              <div class="stat-number" id="completedTasks">0</div>
+              <div class="stat-label">Выполнено</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Секция формы добавления задачи -->
+        <section class="form-section">
+          <div class="card">
+            <h2>➕ Добавить новую задачу</h2>
+            <form id="taskForm" class="task-form">
+              <!-- Поле названия задачи -->
+              <div class="form-group">
+                <label for="taskTitle">Название задачи *</label>
+                <input
+                  type="text"
+                  id="taskTitle"
+                  placeholder="Что нужно сделать?"
+                  required
+                  maxlength="255"
+                />
+                <!-- Счетчик символов -->
+                <span class="char-count" id="titleCharCount">0/255</span>
+              </div>
+
+              <!-- Поле описания задачи -->
+              <div class="form-group">
+                <label for="taskDescription">Описание</label>
+                <textarea
+                  id="taskDescription"
+                  placeholder="Подробное описание задачи..."
+                  rows="3"
+                  maxlength="1000"
+                ></textarea>
+                <!-- Счетчик символов -->
+                <span class="char-count" id="descCharCount">0/1000</span>
+              </div>
+
+              <!-- Кнопка отправки формы -->
+              <button type="submit" class="btn-primary" id="submitBtn">
+                <span class="btn-text">✅ Добавить задачу</span>
+                <span class="btn-loading" style="display: none"
+                  >⏳ Добавляем...</span
+                >
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Секция управления и фильтров -->
+        <section class="controls-section">
+          <div class="card">
+            <div class="controls-row">
+              <!-- Кнопки фильтрации -->
+              <div class="filters">
+                <button class="filter-btn active" data-filter="all">
+                  Все задачи
+                </button>
+                <button class="filter-btn" data-filter="active">
+                  Только активные
+                </button>
+                <button class="filter-btn" data-filter="completed">
+                  Только выполненные
+                </button>
+              </div>
+
+              <!-- Кнопки действий -->
+              <div class="actions">
+                <button class="btn-secondary" id="refreshBtn">
+                  🔄 Обновить список
+                </button>
+                <button class="btn-danger" id="clearCompletedBtn">
+                  🗑️ Удалить выполненные
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Секция списка задач -->
+        <section class="tasks-section">
+          <div class="card">
+            <h2>📋 Список задач</h2>
+
+            <!-- Индикатор загрузки -->
+            <div id="loadingIndicator" class="loading">
+              <div class="spinner"></div>
+              <span>Загружаем задачи с сервера...</span>
+            </div>
+
+            <!-- Контейнер для задач -->
+            <div
+              id="tasksContainer"
+              class="tasks-container"
+              style="display: none"
+            >
+              <!-- Задачи будут динамически добавляться сюда через JavaScript -->
+            </div>
+
+            <!-- Состояние пустого списка -->
+            <div id="emptyState" class="empty-state" style="display: none">
+              <div class="empty-icon">📭</div>
+              <h3>Задач пока нет</h3>
+              <p>Добавьте первую задачу используя форму выше</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Подвал -->
+      <footer class="app-footer">
+        <p>
+          🚀 FullStack веб-приложение | Node.js + SQLite |
+          <span id="currentYear"></span>
+        </p>
+      </footer>
+    </div>
+
+    <!-- Модальное окно редактирования (скрыто по умолчанию) -->
+    <div id="editModal" class="modal" style="display: none">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>✏️ Редактировать задачу</h3>
+          <button class="modal-close" id="closeModal">&times;</button>
+        </div>
+        <form id="editForm" class="task-form">
+          <!-- Скрытое поле для ID задачи -->
+          <input type="hidden" id="editTaskId" />
+
+          <div class="form-group">
+            <label for="editTaskTitle">Название задачи *</label>
+            <input type="text" id="editTaskTitle" required maxlength="255" />
+            <span class="char-count" id="editTitleCharCount">0/255</span>
+          </div>
+
+          <div class="form-group">
+            <label for="editTaskDescription">Описание</label>
+            <textarea
+              id="editTaskDescription"
+              rows="3"
+              maxlength="1000"
+            ></textarea>
+            <span class="char-count" id="editDescCharCount">0/1000</span>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="editTaskCompleted" />
+              <span class="checkmark"></span>
+              Отметить как выполненную
+            </label>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="cancelEdit">
+              Отмена
+            </button>
+            <button type="submit" class="btn-primary">
+              💾 Сохранить изменения
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Подключаем JavaScript файл -->
+    <script src="script.js"></script>
+  </body>
+</html>

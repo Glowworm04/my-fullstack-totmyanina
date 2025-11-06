@@ -1,0 +1,11 @@
+{
+  "markdownlint.config": {
+    "default": true,
+    "MD013": false,
+    "MD033": false,
+    "MD051": false,
+    "MD047": true
+  },
+  "files.insertFinalNewline": true,
+  "editor.rulers": [120]
+}
